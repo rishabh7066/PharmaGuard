@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PharmaGuard Metaverse - Genomic NFT Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Poppins', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace'],
+            },
+            colors: {
+              space: {
+                black: '#0a0514', // Deepest void
+                card: '#130b29',  // Slightly lighter for cards
+                light: '#2a1b52',
+              },
+              neon: {
+                pink: '#ff3b8f',
+                purple: '#9b3bff',
+                cyan: '#00d2ff',
+                blue: '#3a7bd5',
+                green: '#00ff9d'
+              }
+            },
+            animation: {
+              'float': 'float 6s ease-in-out infinite',
+              'pulse-glow': 'pulse-glow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+              'spin-slow': 'spin 12s linear infinite',
+            },
+            keyframes: {
+              float: {
+                '0%, 100%': { transform: 'translateY(0)' },
+                '50%': { transform: 'translateY(-15px)' },
+              },
+              'pulse-glow': {
+                '0%, 100%': { opacity: 1, boxShadow: '0 0 20px rgba(255, 59, 143, 0.5)' },
+                '50%': { opacity: .8, boxShadow: '0 0 10px rgba(255, 59, 143, 0.2)' },
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      body {
+        font-family: 'Poppins', sans-serif;
+        background-color: #0a0514;
+        color: #e4e4e7;
+        overflow-x: hidden;
+      }
+
+      /* Custom Scrollbar for that futuristic feel */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0a0514; 
+      }
+      ::-webkit-scrollbar-thumb {
+        background: linear-gradient(to bottom, #ff3b8f, #9b3bff); 
+        border-radius: 3px;
+      }
+      
+      .glass-card {
+        background: rgba(19, 11, 41, 0.7);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+      
+      .text-glow {
+        text-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+      }
+      
+      .neon-border-gradient {
+        background: linear-gradient(45deg, #ff3b8f, #9b3bff, #00d2ff);
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://esm.sh/@google/genai@^1.42.0",
+    "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@^2.39.0",
+    "react": "https://esm.sh/react@^18.3.1",
+    "react/": "https://esm.sh/react@^18.3.1/",
+    "react-dom": "https://esm.sh/react-dom@^18.3.1",
+    "react-dom/": "https://esm.sh/react-dom@^18.3.1/",
+    "react-dom/client": "https://esm.sh/react-dom@^18.3.1/client",
+    "lucide-react": "https://esm.sh/lucide-react@^0.344.0?external=react",
+    "recharts": "https://esm.sh/recharts@2.12.0?external=react,react-dom",
+    "react-qr-code": "https://esm.sh/react-qr-code@2.0.12?external=react",
+    "framer-motion": "https://esm.sh/framer-motion@11.0.8?external=react,react-dom",
+    "clsx": "https://esm.sh/clsx",
+    "tailwind-merge": "https://esm.sh/tailwind-merge",
+    "@tsparticles/react": "https://esm.sh/@tsparticles/react@3.0.0?external=react,react-dom",
+    "@tsparticles/slim": "https://esm.sh/@tsparticles/slim@3.0.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>

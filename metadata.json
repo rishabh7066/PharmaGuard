@@ -1,0 +1,5 @@
+{
+  "name": "PharmaGuard",
+  "description": "A pharmacogenomic clinical dashboard that translates VCF data into actionable CPIC-compliant drug dosing recommendations with AI-driven biological explanations.",
+  "requestFramePermissions": []
+}
