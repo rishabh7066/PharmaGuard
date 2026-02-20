@@ -2,13 +2,27 @@
 import { GoogleGenAI, Chat } from "@google/genai";
 import { AnalysisResponse, DrugAnalysis, AIExplanation, ClinicalTrial } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+// Safely get the API key. In Vite + Vercel, this might be missing if not configured.
+const API_KEY = process.env.API_KEY || "";
+const IS_DEMO_MODE = !API_KEY || API_KEY.length === 0 || API_KEY.includes("YOUR_API_KEY");
+
+const ai = !IS_DEMO_MODE ? new GoogleGenAI({ apiKey: API_KEY }) : null;
+
+if (IS_DEMO_MODE) {
+  console.warn("⚠️ GEMINI_API_KEY not found. Running in DEMO/MOCK mode. AI features will be simulated.");
+}
 
 // --- SINGLE RESPONSE GENERATION ---
 
 export const generateAIExplanation = async (
   partialAnalysis: AnalysisResponse
 ): Promise<string> => {
+  if (IS_DEMO_MODE || !ai) {
+    return new Promise(resolve => setTimeout(() => {
+      resolve(`[DEMO MODE] Based on the ${partialAnalysis.pharmacogenomic_profile.primary_gene} diplotype, metabolism is altered. In a real analysis, Gemini would provide specific CPIC guideline interpretations here.`);
+    }, 1000));
+  }
+
   try {
     const profile = partialAnalysis.pharmacogenomic_profile;
     const prompt = `
@@ -31,14 +45,14 @@ Return a plain text summary (2-3 sentences).
 `;
 
     const response = await ai.models.generateContent({
-      model: "gemini-3-flash-preview",
+      model: "gemini-1.5-flash",
       contents: prompt,
       config: {
         maxOutputTokens: 150,
       }
     });
 
-    return response.text || "Explanation unavailable.";
+    return response.text ? response.text() : "Explanation unavailable.";
   } catch (error) {
     console.error("AI Generation Error:", error);
     return "AI Explanation unavailable due to network or API error.";
@@ -48,6 +62,10 @@ Return a plain text summary (2-3 sentences).
 export const generateClinicalExplanation = async (
   analysis: DrugAnalysis
 ): Promise<AIExplanation> => {
+  if (IS_DEMO_MODE || !ai) {
+    return { summary: `[DEMO] The phenotype ${analysis.phenotype} typically requires dosage adjustments. This is a simulated explanation.` };
+  }
+
   try {
     const prompt = `
 You are a Clinical Pharmacogeneticist. Explain the biological mechanism for this drug-gene interaction.
@@ -68,14 +86,14 @@ Plain text.
 `;
 
     const response = await ai.models.generateContent({
-      model: "gemini-3-flash-preview",
+      model: "gemini-1.5-flash",
       contents: prompt,
       config: {
         maxOutputTokens: 150,
       }
     });
 
-    return { summary: response.text || "Explanation unavailable." };
+    return { summary: response.text ? response.text() : "Explanation unavailable." };
   } catch (error) {
     console.error("AI Generation Error:", error);
     return { summary: "AI Explanation unavailable due to network or API error." };
@@ -85,6 +103,13 @@ Plain text.
 // --- AGENTIC RESEARCH LIAISON ---
 
 export const findClinicalTrials = async (drug: string, gene: string): Promise<ClinicalTrial[]> => {
+  if (IS_DEMO_MODE || !ai) {
+    return [
+      { id: "DEMO-001", title: `Simulated Trial: ${drug} pharmacokinetics in ${gene} variants`, phase: "Phase 3", status: "Recruiting" },
+      { id: "DEMO-002", title: "Global PGx Observational Study", phase: "Observational", status: "Active" }
+    ];
+  }
+
   try {
     const prompt = `
     Act as a Clinical Research Coordinator.
@@ -101,14 +126,14 @@ export const findClinicalTrials = async (drug: string, gene: string): Promise<Cl
     `;
 
     const response = await ai.models.generateContent({
-       model: "gemini-3-flash-preview",
-       contents: prompt,
-       config: {
-         responseMimeType: "application/json"
-       }
+      model: "gemini-1.5-flash",
+      contents: prompt,
+      config: {
+        responseMimeType: "application/json"
+      }
     });
 
-    const text = response.text;
+    const text = response.text ? response.text() : "";
     if (!text) return [];
     return JSON.parse(text);
   } catch (error) {
@@ -123,8 +148,15 @@ export const findClinicalTrials = async (drug: string, gene: string): Promise<Cl
 // --- CHAT CO-PILOT ---
 
 let chatSession: Chat | null = null;
+let mockChatHistory: string[] = [];
 
 export const initializeGenomicChat = (results: AnalysisResponse[]) => {
+  if (IS_DEMO_MODE || !ai) {
+    console.log("Initializing Demo Chat Session");
+    mockChatHistory = [];
+    return;
+  }
+
   // Create a condensed context string for the system prompt
   const patientContext = results.map(r => ({
     drug: r.drug,
@@ -153,18 +185,22 @@ export const initializeGenomicChat = (results: AnalysisResponse[]) => {
   `;
 
   chatSession = ai.chats.create({
-    model: "gemini-3-flash-preview",
+    model: "gemini-1.5-flash",
     config: { systemInstruction }
   });
 };
 
 export const sendMessageToChat = async (message: string): Promise<string> => {
-  if (!chatSession) {
-    return "Error: Clinical session not initialized. Please reload the analysis.";
+  if (IS_DEMO_MODE || !chatSession) {
+    return new Promise(resolve => {
+      setTimeout(() => {
+        resolve(`[DEMO] I received your question about "${message}". In the live version, I would analyze this against the patient's specific VCF data. For now, please consult standard CPIC guidelines.`);
+      }, 800);
+    });
   }
   try {
-    const response = await chatSession.sendMessage({ message });
-    return response.text;
+    const response = await chatSession.sendMessage(message);
+    return response.text ? response.text() : "No response.";
   } catch (error) {
     console.error("Chat Error:", error);
     return "I'm having trouble connecting to the knowledge base right now. Please try again.";
